@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Encomendas - Residencial Vila Romana</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      margin-top: 12px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 20px;
+      margin: 0 0 4px 0;
+      color: #1f2937;
+    }
+    .header p {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+    input[type="tel"] {
+      width: 100%;
+      font-size: 30px;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      outline: none;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+    input[type="tel"]:focus {
+      border-color: #16a34a;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.ativo {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+      font-weight: 600;
+    }
+    button.adicionar {
+      width: 100%;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px dashed #3b82f6;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .lista-box {
+      display: none;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .lista-titulo {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .item-lista {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .item-lista:last-child { margin-bottom: 0; }
+    .btn-remover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.principal {
+      width: 100%;
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.principal:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+    .sucesso {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+    .sucesso h2 {
+      color: #16a34a;
+      font-size: 22px;
+      margin: 0 0 10px 0;
+    }
+    .sucesso p {
+      color: #4b5563;
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0 0 24px 0;
+    }
+    button.secundario {
+      width: 100%;
+      background-color: #1f2937;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="telaFormulario">
+      <div class="header">
+        <h1>Residencial Vila Romana</h1>
+        <p>Informe o apartamento para avisar o morador no WhatsApp</p>
+      </div>
+
+      <label for="apto">Número do Apartamento</label>
+      <input type="tel" id="apto" inputmode="numeric" pattern="[0-9]*" placeholder="Ex: 302" maxlength="3" autofocus>
+
+      <label>Transportadora (opcional)</label>
+      <div class="chips" id="listaTransportadoras">
+        <div class="chip" onclick="selecionarTransp(this, 'Mercado Livre')">Mercado Livre</div>
+        <div class="chip" onclick="selecionarTransp(this, 'Shopee')">Shopee</div>
+        <div class="chip" onclick="selecionarTransp(this, 'Amazon')">Amazon</div>
+        <div class="chip" onclick="selecionarTransp(this, 'Correios')">Correios</div>
+        <div class="chip" onclick="selecionarTransp(this, 'Outra')">Outra</div>
+      </div>
+
+      <button type="button" class="adicionar" onclick="adicionarNaLista()">+ Adicionar outra encomenda na fila</button>
+
+      <div class="lista-box" id="boxLista">
+        <div class="lista-titulo" id="tituloLista">Encomendas na fila (0)</div>
+        <div id="itensContainer"></div>
+      </div>
+
+      <button class="principal" id="btnEnviar" onclick="registrarEntregas()">Confirmar e Avisar Moradores</button>
+    </div>
+
+    <div class="sucesso" id="telaSucesso">
+      <h2>Encomendas Registradas!</h2>
+      <p id="msgConfirmacao"></p>
+      <button class="secundario" onclick="novoRegistro()">Registrar Novas Encomendas</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyi493FYSDrw4GrCFxRaPQmsOgiA9tYvaZPwqS4j--gVnQehn-3KNLkgA3_oj9Sy47LCw/exec';
+
+    const APTOS_VALIDOS = new Set([
+      '100','101','102','103',
+      '200','201','202','203','204','205','206','207',
+      '300','301','302','303','304','305','306','307',
+      '400','401','402','403','404','405','406','407',
+      '500','501','502','503','504','505','506','507',
+      '600','601','602','603','604','605','606','607',
+      '700','701','702','703','704','705','706','707'
+    ]);
+
+    let transportadoraSelecionada = 'Não informada';
+    let filaEncomendas = [];
+
+    function selecionarTransp(elemento, nome) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('ativo'));
+      if (transportadoraSelecionada === nome) {
+        transportadoraSelecionada = 'Não informada';
+      } else {
+        elemento.classList.add('ativo');
+        transportadoraSelecionada = nome;
+      }
+    }
+
+    function validarApto(apto) {
+      if (!apto) {
+        alert('Digite o número do apartamento.');
+        return false;
+      }
+      if (!APTOS_VALIDOS.has(apto)) {
+        alert('Apartamento não encontrado no Residencial Vila Romana. Confira o número (100 a 103 ou 200 a 707).');
+        return false;
+      }
+      return true;
+    }
+
+    function adicionarNaLista() {
+      const campoApto = document.getElementById('apto');
+      const apto = campoApto.value.trim();
+
+      if (!validarApto(apto)) {
+        campoApto.focus();
+        return;
+      }
+
+      filaEncomendas.push({
+        apto: apto,
+        transportadora: transportadoraSelecionada
+      });
+
+      campoApto.value = '';
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('ativo'));
+      transportadoraSelecionada = 'Não informada';
+      campoApto.focus();
+
+      atualizarVisualLista();
+    }
+
+    function removerDaLista(indice) {
+      filaEncomendas.splice(indice, 1);
+      atualizarVisualLista();
+    }
+
+    function atualizarVisualLista() {
+      const box = document.getElementById('boxLista');
+      const container = document.getElementById('itensContainer');
+      const titulo = document.getElementById('tituloLista');
+      const btnEnviar = document.getElementById('btnEnviar');
+
+      if (filaEncomendas.length === 0) {
+        box.style.display = 'none';
+        btnEnviar.innerText = 'Confirmar e Avisar Moradores';
+        return;
+      }
+
+      box.style.display = 'block';
+      titulo.innerText = `Encomendas na fila (${filaEncomendas.length})`;
+      btnEnviar.innerText = filaEncomendas.length === 1
+        ? 'Confirmar e Avisar (1 encomenda)'
+        : `Confirmar e Avisar (${filaEncomendas.length} encomendas)`;
+
+      container.innerHTML = filaEncomendas.map((item, idx) => `
+        <div class="item-lista">
+          <span><strong>Apto ${item.apto}</strong> • ${item.transportadora}</span>
+          <button type="button" class="btn-remover" onclick="removerDaLista(${idx})">Remover</button>
+        </div>
+      `).join('');
+    }
+
+    async function registrarEntregas() {
+      const campoApto = document.getElementById('apto');
+      const aptoDigitado = campoApto.value.trim();
+
+      if (aptoDigitado) {
+        if (!validarApto(aptoDigitado)) {
+          campoApto.focus();
+          return;
+        }
+        filaEncomendas.push({
+          apto: aptoDigitado,
+          transportadora: transportadoraSelecionada
+        });
+        campoApto.value = '';
+        atualizarVisualLista();
+      }
+
+      if (filaEncomendas.length === 0) {
+        alert('Digite pelo menos um apartamento para registrar.');
+        campoApto.focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnEnviar');
+      btn.disabled = true;
+      btn.innerText = 'Enviando avisos...';
+
+      try {
+        const resposta = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ itens: filaEncomendas })
+        });
+
+        const dados = await resposta.json();
+        if (dados && dados.ok === false) {
+          throw new Error(dados.erro || 'Falha no servidor');
+        }
+
+        const resumoAptos = filaEncomendas.map(i => `Apto ${i.apto}`).join(', ');
+        document.getElementById('telaFormulario').style.display = 'none';
+        document.getElementById('telaSucesso').style.display = 'block';
+        document.getElementById('msgConfirmacao').innerText =
+          `Registros concluídos para: ${resumoAptos}. Os moradores foram avisados no WhatsApp. Pode depositar os pacotes na caixa.`;
+      } catch (erro) {
+        alert('Erro de conexão ao registrar. Tente novamente.');
+      } finally {
+        btn.disabled = false;
+        atualizarVisualLista();
+      }
+    }
+
+    function novoRegistro() {
+      filaEncomendas = [];
+      document.getElementById('apto').value = '';
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('ativo'));
+      transportadoraSelecionada = 'Não informada';
+      atualizarVisualLista();
+      document.getElementById('telaSucesso').style.display = 'none';
+      document.getElementById('telaFormulario').style.display = 'block';
+      document.getElementById('apto').focus();
+    }
+  </script>
+</body>
+</html>
